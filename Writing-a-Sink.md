@@ -10,6 +10,7 @@ and the UdpBroadcastSink sends characters that any app can listen for.
 | `IPulseSink` | **Yes** | `PositiveVoltageAsync`, `NegativeVoltageAsync`, `ZeroVoltageAsync` | about 10 ms |
 | `IControlSink` | No | `InitializeAsync(TimeOnly analogueStartTime)`, `CleanupAsync` | about 100 ms |
 | `IStatusSink` | No | `ClockIsStartedAsync`, `ClockIsStoppedAsync`, `SessionIsCompletedAsync` | about 100 ms |
+| `ITimeSink` | No | `TimeChangedAsync(TimeOnly time)` | about 100 ms |
 | `IAnalogueClockStatus` | No | `AnalogueClocksAreFastForwardingAsync`, `AnalogueClocksStoppedFastForwardingAsync` | about 100 ms |
 
 Every sink must implement `IPulseSink`, because the service keeps all sinks in one list of `IPulseSink`.
@@ -24,18 +25,27 @@ The service calls these methods each time the time it tracks moves forward one m
 How a sink uses them depends on what it drives:
 - **Pulse-driven analogue clocks** (RpiRelayBoardSink, SerialPortSink) switch the output voltage
   positive, negative or off, exactly as the method names say.
-- **Time-based targets** (ZNServerSink) treat positive and negative the same way, as "one minute has passed".
-  The sink keeps its own copy of the time: it gets the start time in `InitializeAsync`,
-  adds one minute on each positive or negative call, and sends the new time. `ZeroVoltageAsync` does nothing.
+- **Time-based targets** (ZNServerSink) do not need the ticks: they leave the pulse methods empty
+  and use `ITimeSink` instead (see below).
 - **Message-based targets** (UdpBroadcastSink) send one message per call and let the receiver decide what it means.
 
 During fast-forwarding the ticks come much faster, by default every 500 ms instead of every fast minute,
 until the tracked time has caught up with the Fastclock.
 
+### ITimeSink: the actual Fastclock time
+Use this when the target needs to know what time it is, such as a digital display or a server, rather than "move one minute".
+`TimeChangedAsync` is called with the Fastclock time in 24-hour format, the first time it is available and then each time it changes.
+It is not affected by `Use12HourClock` or by fast-forwarding of the analogue clocks.
+ZNServerSink uses it to send `UHR:HH:mm` to the ZN server.
+
+> Do not work out the time by counting ticks. The ticks follow the analogue clocks,
+> which use 12-hour time when `Use12HourClock` is set, and they start from the time saved for the analogue clocks.
+
 ### IControlSink: setup and cleanup
 `InitializeAsync` is called once, before any ticks, with the time the service starts from.
 Use it to open ports or connections, find servers, or set a starting state.
-For example, SerialPortSink opens the serial port, and ZNServerSink finds the ZN server and sends the start time.
+For example, SerialPortSink opens the serial port, and ZNServerSink finds the ZN server.
+The time passed here is the analogue clock time, so time-based sinks should use `ITimeSink` instead.
 `CleanupAsync` is called when the service stops. Use it to close ports and stop timers.
 If you also hold resources such as sockets or ports, implement `IDisposable` as well.
 
@@ -50,15 +60,15 @@ Called when fast-forwarding starts and stops, for example to show that the clock
 Only LoggingSink implements it today.
 
 ## Which Sinks Implement What
-| Sink | `IPulseSink` | `IControlSink` | `IStatusSink` | `IAnalogueClockStatus` |
-|------|:-:|:-:|:-:|:-:|
-| ZNServerSink | ✓ (time updates) | ✓ | ✓ (logs only) | |
-| RpiRelayBoardSink | ✓ (relays) | ✓ | ✓ (lamp or alarm relay) | |
-| SerialPortSink | ✓ (DTR/RTS) | ✓ | | |
-| UdpBroadcastSink | ✓ (UDP characters) | ✓ | ✓ (UDP characters) | |
-| LoggingSink | ✓ | ✓ | ✓ | ✓ |
+| Sink | `IPulseSink` | `IControlSink` | `IStatusSink` | `ITimeSink` | `IAnalogueClockStatus` |
+|------|:-:|:-:|:-:|:-:|:-:|
+| ZNServerSink | ✓ (ignored) | ✓ | ✓ (logs only) | ✓ (time updates) | |
+| RpiRelayBoardSink | ✓ (relays) | ✓ | ✓ (lamp or alarm relay) | | |
+| SerialPortSink | ✓ (DTR/RTS) | ✓ | | | |
+| UdpBroadcastSink | ✓ (UDP characters) | ✓ | ✓ (UDP characters) | | |
+| LoggingSink | ✓ | ✓ | ✓ | | ✓ |
 
-LoggingSink implements every interface and only writes to the log, so it is a good place to start.
+LoggingSink only writes to the log, so it is a good place to start. For a time-based sink, look at ZNServerSink.
 
 ## Steps
 1. Add the class in `Service/Sinks`. Use the existing sinks as examples.

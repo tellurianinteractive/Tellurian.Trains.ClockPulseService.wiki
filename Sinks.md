@@ -8,7 +8,8 @@ Several sinks can be enabled at the same time. If one fails, the others keep wor
 
 Sends the fast clock time to a [*Zugnummern-Meldeanlage* (ZN)](https://bmertins.de/FREMO/ZN/index.html) server
 using the FREMO ZN protocol. The ZN server is found automatically by UDP broadcast discovery.
-The sink then identifies itself with a station code and name, and sends `UHR:` time messages.
+The sink then identifies itself with a station code and name, and sends the Fastclock time as `UHR:HH:mm` messages in 24-hour format
+each time the time changes. This does not depend on the `Use12HourClock` setting for analogue clocks.
 
 ```json
 "ZNServerSink": {
