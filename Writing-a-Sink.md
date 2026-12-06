@@ -24,7 +24,8 @@ so implement them only if your sink uses them.
 
 The service calls the sinks one signal at a time: all sinks get the same call together, and the next call waits until all have finished.
 A slow sink therefore holds up the next signal for every sink, so keep the methods short.
-An exception thrown by a sink is logged and does not affect the other sinks.
+An exception thrown by a sink does not affect the other sinks. It is logged as an error the first time;
+repeated failures of the same call are not logged again until the call works, which is logged once.
 
 ## Each Change Once
 The status and time methods are called once for each change. When the service reconnects to the Fastclock server,

@@ -3,7 +3,7 @@
 The service keeps a connection open to the Fastclock server and receives each change as it happens,
 as Server-Sent Events. It passes each change once to all enabled [[Sinks]], and drives the analogue clocks.
 
-If the connection is lost, the service waits a few seconds (`ReconnectDelaySeconds`) and connects again.
+If the connection is lost, the service connects again: first after 5 seconds, then waiting longer after each failure, up to 2 minutes.
 Each new connection starts with the clock's full status, so nothing is missed while it was away.
 
 ## Pulses to Analogue Clocks

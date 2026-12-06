@@ -38,3 +38,9 @@ Options:
 - `-d <dir>`: installation directory (default `/opt/clockpulse`).
 - `-i`: install and start as a systemd service.
 - `-u <user>`: user to run the service as (default: current user).
+
+## Update on Linux
+Unpack the new ZIP and run its `deploy.sh` the same way, with `-i` if the service is installed as a systemd service.
+A running service is stopped while the files are replaced, and started again.
+Your `appsettings.json` is kept. The new version's default settings are put beside it as `appsettings.json.new`,
+so you can compare them and copy any new settings you want.

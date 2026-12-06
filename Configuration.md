@@ -10,7 +10,6 @@ The file in the ZIP has comments explaining each setting.
 | `UseRemoteClock` | `false` | `true` to use the cloud clock, `false` to use a local Fastclock server. |
 | `LocalServerHref` | `http://localhost:5000` | Address of the local Fastclock server. |
 | `RemoteServerHref` | `https://fastclock.azurewebsites.net` | Address of the cloud clock. |
-| `ReconnectDelaySeconds` | `5` | Seconds to wait before connecting again when the connection to the clock server is lost. |
 | `SessionEndedIndicationSeconds` | `5` | When a session ends: seconds from the stopped indication to the session-ended indication, for sinks that show them. |
 | `AnalogueClockStartTime` | `06:00` | Default time of the analogue clocks. Can also be set in `AnalogueTime.txt`. |
 | `FastForwardIntervalMilliseconds` | `500` | Time per minute when fast-forwarding. |
