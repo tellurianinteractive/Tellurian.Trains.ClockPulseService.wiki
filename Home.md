@@ -12,7 +12,7 @@ See `UseRemoteClock` in [[Configuration]].
 ## Pages
 - [[Background]]: why the service exists and how it started.
 - [[How It Works]]: pulses, fast-forwarding and start/stop indication.
-- [[Installation and Running]]: downloading, running and installing as a service.
+- [[Installation and Running]]: downloading, running and installing as a service, and the SD card on a Raspberry Pi.
 - [[Configuration]]: the settings in `appsettings.json`.
 - [[Sinks]]: details and wiring for each sink.
 - [[Writing a Sink]]: how to add support for new hardware or protocols.
